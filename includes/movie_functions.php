@@ -71,7 +71,7 @@ function getFallbackMovies()
             'duration_minutes' => 145,
             'description' => 'Fighting crime full-time as Spider-Man in a world that doesn\'t remember him—and the pressure of seeing his old friends move on without him—sparks a change in Peter Parker he may not have the power to control.',
             'poster_url' => 'img/BrandNewDayPoster.jpg',
-            'backdrop_url' => 'img/BrandNewDayBackdrop.jpg',
+            'backdrop_url' => 'img/BrandNewdayBackdrop.jpg',
             'title_img' => 'img/BrandNewDayTitle.jpg',
             'trailer_url' => '',
             'release_date' => '2022-01-01',
