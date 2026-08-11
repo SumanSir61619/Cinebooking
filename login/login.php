@@ -62,7 +62,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="login-box">
 
         <div class="logo">
-            <img src="../img/logo.png" alt="Logo">
             <h1>CineBooking</h1>
             <p>Book Movies Anytime, Anywhere</p>
         </div>
