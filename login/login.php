@@ -7,14 +7,25 @@ if(isset($_SESSION['user_id'])){
 }
 
 require '../database/db.php';
-$error = isset($_GET['error']) ? 1 : 0;
+$error = 0;
 $errorMessage = '';
+$successMessage = '';
+
+if (isset($_GET['registered'])) {
+    $successMessage = 'Registration successful! Please login.';
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $identifier = trim($_POST['identifier'] ?? ''); // username OR email
     $password = $_POST['password'] ?? '';
 
-    if ($identifier && $password) {
+    if (empty($identifier)) {
+        $error = 1;
+        $errorMessage = 'Username or Email is required.';
+    } elseif (empty($password)) {
+        $error = 1;
+        $errorMessage = 'Password is required.';
+    } else {
         $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ? OR email = ?");
         $stmt->execute([$identifier, $identifier]);
         $user = $stmt->fetch();
@@ -31,12 +42,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header("Location: ../index.php");
             }
             exit;
+        } else {
+            $error = 1;
+            $errorMessage = 'Invalid username or password.';
         }
     }
-    
-    // Any failure
-    $error = 1;
-    $errorMessage = 'Invalid username or password.';
 }
 ?>
 
@@ -66,20 +76,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p>Book Movies Anytime, Anywhere</p>
         </div>
         
-        <?php if ($error): ?>
-            <p style="color:red; text-align:center; margin-bottom: 10px;"><?php echo $errorMessage ?: 'Invalid login credentials.'; ?></p>
+        <?php if ($successMessage): ?>
+            <div class="alert" style="background: rgba(108, 191, 31, 0.15); border: 1px solid rgba(108, 191, 31, 0.4); color: #8fd946;"><?php echo htmlspecialchars($successMessage); ?></div>
         <?php endif; ?>
 
-        <form action="" method="POST">
+        <?php if ($error): ?>
+            <div class="alert"><?php echo htmlspecialchars($errorMessage ?: 'Invalid login credentials.'); ?></div>
+        <?php endif; ?>
+
+        <form id="loginForm" action="" method="POST">
 
             <div class="input-group">
-                <label>Username or Email</label>
-                <input type="text" name="identifier" placeholder="Enter your username or email" required>
+                <label for="identifier">Username or Email</label>
+                <input type="text" id="identifier" name="identifier" placeholder="Enter your username or email" required>
+                <span class="error-msg" id="identifierError"></span>
             </div>
 
             <div class="input-group">
-                <label>Password</label>
+                <label for="password">Password</label>
                 <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                <span class="error-msg" id="passwordError"></span>
 
                 <div class="show-password">
                     <input type="checkbox" onclick="showPassword()">

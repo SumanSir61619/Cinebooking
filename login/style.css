@@ -173,3 +173,21 @@ button:active {
     border-radius: 3px;
     color: #8fd946;
 }
+
+.error-msg {
+    color: #ff5e5e;
+    font-size: 12px;
+    margin-top: 5px;
+    display: block;
+}
+
+.alert {
+    background: rgba(255, 94, 94, 0.15);
+    border: 1px solid rgba(255, 94, 94, 0.4);
+    color: #ff8e8e;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 15px;
+    font-size: 14px;
+    text-align: center;
+}

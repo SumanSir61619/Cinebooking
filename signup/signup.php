@@ -16,20 +16,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
 
     if ($name && $username && $email && $password) {
-        $stmt = $pdo->prepare("SELECT user_id, email, username FROM users WHERE email = ? OR username = ?");
-        $stmt->execute([$email, $username]);
-        $existing = $stmt->fetch();
-
-        if ($existing && $existing['email'] === $email) {
-            $error = "Email already registered.";
-        } elseif ($existing && $existing['username'] === $username) {
-            $error = "Username already taken.";
+        if (strlen($name) < 2) {
+            $error = "Full Name must be at least 2 characters.";
+        } elseif (!preg_match("/^[a-zA-Z\s'-]+$/", $name)) {
+            $error = "Full Name can only contain letters, spaces, hyphens, and apostrophes.";
+        } elseif (strlen($username) < 3 || strlen($username) > 20) {
+            $error = "Username must be between 3 and 20 characters.";
+        } elseif (!preg_match('/^[a-zA-Z0-9_-]+$/', $username)) {
+            $error = "Username can only contain letters, numbers, underscores, and hyphens.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = "Please enter a valid email address.";
+        } elseif (strlen($password) < 8) {
+            $error = "Password must be at least 8 characters.";
+        } elseif (!preg_match('/[A-Z]/', $password)) {
+            $error = "Password must contain at least one uppercase letter.";
+        } elseif (!preg_match('/[a-z]/', $password)) {
+            $error = "Password must contain at least one lowercase letter.";
+        } elseif (!preg_match('/[0-9]/', $password)) {
+            $error = "Password must contain at least one number.";
+        } elseif (!preg_match('/[^a-zA-Z0-9]/', $password)) {
+            $error = "Password must contain at least one special character.";
         } else {
-            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = $pdo->prepare("INSERT INTO users (name, username, email, password_hash, role) VALUES (?, ?, ?, ?, 'customer')");
-            $stmt->execute([$name, $username, $email, $hashedPassword]);
-            header("Location: ../login/login.php?registered=1");
-            exit;
+            $stmt = $pdo->prepare("SELECT user_id, email, username FROM users WHERE email = ? OR username = ?");
+            $stmt->execute([$email, $username]);
+            $existing = $stmt->fetch();
+
+            if ($existing && $existing['email'] === $email) {
+                $error = "Email already registered.";
+            } elseif ($existing && $existing['username'] === $username) {
+                $error = "Username already taken.";
+            } else {
+                $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+                $stmt = $pdo->prepare("INSERT INTO users (name, username, email, password_hash, role) VALUES (?, ?, ?, ?, 'customer')");
+                $stmt->execute([$name, $username, $email, $hashedPassword]);
+                header("Location: ../login/login.php?registered=1");
+                exit;
+            }
         }
     } else {
         $error = "All fields are required.";
@@ -61,34 +83,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
     
     <?php if ($error): ?>
-        <p style="color:red; text-align:center; margin-bottom: 10px;"><?php echo htmlspecialchars($error); ?></p>
+        <div class="alert"><?php echo htmlspecialchars($error); ?></div>
     <?php endif; ?>
 
-    <form action="" method="POST">
+    <form id="signupForm" action="" method="POST">
 
         <div class="input-group">
-            <label>Full Name</label>
-            <input type="text" name="name" placeholder="Enter your full name" required>
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+            <span class="error-msg" id="nameError"></span>
         </div>
 
         <div class="input-group">
-            <label>Username</label>
-            <input type="text" name="username" placeholder="Choose a username" required>
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Choose a username" required>
+            <span class="error-msg" id="usernameError"></span>
         </div>
 
         <div class="input-group">
-            <label>Email</label>
-            <input type="email" name="email" placeholder="Enter your email" required>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            <span class="error-msg" id="emailError"></span>
         </div>
 
         <div class="input-group">
-            <label>Password</label>
+            <label for="password">Password</label>
             <input type="password" id="password" name="password" placeholder="Create password" required>
+            <span class="error-msg" id="passwordError"></span>
         </div>
 
         <div class="input-group">
-            <label>Confirm Password</label>
+            <label for="confirmPassword">Confirm Password</label>
             <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+            <span class="error-msg" id="confirmPasswordError"></span>
         </div>
 
         <div class="show-password">
