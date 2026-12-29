@@ -94,12 +94,19 @@ function updateMovie(item) {
     if (bookBtn) {
         const mid = item.dataset.movieId || '';
         const isComingSoon = (item.dataset.status || '') === 'coming_soon';
+        bookBtn.dataset.movieId = mid;
+        bookBtn.classList.remove('notified');
+        bookBtn.onclick = null;
         if (mid && !isComingSoon) {
             bookBtn.href = 'booking/booking.php?id=' + mid;
             bookBtn.innerHTML = '<i class="fa-solid fa-plus" aria-hidden="true"></i>Book Ticket';
         } else {
             bookBtn.href = '#';
-            bookBtn.innerHTML = '<i class="fa-solid fa-bell" aria-hidden="true"></i>Notify Me';
+            bookBtn.innerHTML = '<i class="fa-solid fa-bell" aria-hidden="true"></i>' + (item.dataset.notified ? 'Notified ✓' : 'Notify Me');
+            bookBtn.onclick = function () {
+                toggleNotify(bookBtn);
+                return false;
+            };
         }
     }
 }
@@ -123,8 +130,18 @@ function toggleNotify(button) {
                 if (data.message) alert(data.message);
                 return;
             }
-            button.classList.toggle('notified', data.inWishlist);
-            button.textContent = data.inWishlist ? 'Notified ✓' : 'Notify Me';
+            // Keep the card, the banner and the carousel in step for this movie
+            const label = data.inWishlist ? 'Notified ✓' : 'Notify Me';
+            document.querySelectorAll(`[data-movie-id="${movieId}"]`).forEach(el => {
+                if (el.classList.contains('carousel-item')) {
+                    el.dataset.notified = data.inWishlist ? '1' : '';
+                } else if (el.classList.contains('btn-book')) {
+                    el.classList.toggle('notified', data.inWishlist);
+                    el.textContent = label;
+                } else if (el.id === 'bannerBookBtn') {
+                    el.innerHTML = '<i class="fa-solid fa-bell" aria-hidden="true"></i>' + label;
+                }
+            });
         })
         .catch(() => {
             alert('Something went wrong. Please try again.');

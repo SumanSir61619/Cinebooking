@@ -5,6 +5,7 @@ require 'includes/movie_functions.php';
 
 $isLoggedIn = isset($_SESSION['user_id']);
 $wishlistIds = $isLoggedIn ? getUserWishlistIds($pdo, $_SESSION['user_id']) : [];
+$notifiedIds = $isLoggedIn ? getUserNotifiedIds($pdo, $_SESSION['user_id']) : [];
 
 $searchQuery = trim($_GET['search'] ?? '');
 $searchResults = [];
@@ -31,7 +32,7 @@ function formatDuration($minutes)
     return "{$m}min";
 }
 
-function movieCard($movie, $wishlistIds, $isLoggedIn, $buttonLabel = 'Book Ticket')
+function movieCard($movie, $wishlistIds, $isLoggedIn, $buttonLabel = 'Book Ticket', $notifiedIds = [])
 {
     $isFallback = !empty($movie['is_fallback']);
     $inWishlist = !$isFallback && in_array($movie['movie_id'], $wishlistIds);
@@ -49,7 +50,15 @@ function movieCard($movie, $wishlistIds, $isLoggedIn, $buttonLabel = 'Book Ticke
             <h3><?php echo htmlspecialchars($movie['title']); ?></h3>
             <p><?php echo htmlspecialchars($movie['genre']); ?><?php echo $movie['duration_minutes'] ? ' • ' . formatDuration($movie['duration_minutes']) : ''; ?>
             </p>
-            <a href="<?php echo $buttonLabel === 'Book Ticket' ? 'booking/booking.php?id=' . (int)$movie['movie_id'] : '#'; ?>" class="btn-book"><?php echo htmlspecialchars($buttonLabel); ?></a>
+            <?php if ($buttonLabel === 'Notify Me'):
+                $isNotified = !$isFallback && in_array($movie['movie_id'], $notifiedIds); ?>
+                <a href="#" class="btn-book <?php echo $isNotified ? 'notified' : ''; ?>"
+                    data-movie-id="<?php echo (int) $movie['movie_id']; ?>"
+                    onclick="toggleNotify(this); return false;"><?php echo $isNotified ? 'Notified ✓' : 'Notify Me'; ?></a>
+            <?php else: ?>
+                <a href="booking/booking.php?id=<?php echo (int) $movie['movie_id']; ?>"
+                    class="btn-book"><?php echo htmlspecialchars($buttonLabel); ?></a>
+            <?php endif; ?>
         </div>
     </div>
     <?php
@@ -145,8 +154,7 @@ function movieCard($movie, $wishlistIds, $isLoggedIn, $buttonLabel = 'Book Ticke
                         <?php foreach ($carouselMovies as $movie):
                             $titleImg = $movie['title_img'] ?? $movie['poster_url'];
                             ?>
-                            <div class="carousel-item"
-                                data-movie-id="<?php echo (int)$movie['movie_id']; ?>"
+                            <div class="carousel-item" data-movie-id="<?php echo (int) $movie['movie_id']; ?>"
                                 data-bg="<?php echo htmlspecialchars($movie['backdrop_url'] ?: $movie['poster_url']); ?>"
                                 data-title-img="<?php echo htmlspecialchars($titleImg); ?>"
                                 data-year="<?php echo $movie['release_date'] ? date('Y', strtotime($movie['release_date'])) : ''; ?>"
@@ -155,7 +163,8 @@ function movieCard($movie, $wishlistIds, $isLoggedIn, $buttonLabel = 'Book Ticke
                                 data-genre="<?php echo htmlspecialchars($movie['genre']); ?>"
                                 data-desc="<?php echo htmlspecialchars($movie['description']); ?>"
                                 data-trailer="<?php echo htmlspecialchars($movie['trailer_url']); ?>"
-                                data-status="<?php echo htmlspecialchars($movie['status']); ?>">
+                                data-status="<?php echo htmlspecialchars($movie['status']); ?>"
+                                data-notified="<?php echo in_array($movie['movie_id'], $notifiedIds) ? '1' : ''; ?>">
                                 <img src="<?php echo htmlspecialchars($movie['poster_url'] ?: 'img/placeholder-poster.jpg'); ?>"
                                     alt="<?php echo htmlspecialchars($movie['title']); ?>" />
                             </div>
@@ -180,7 +189,7 @@ function movieCard($movie, $wishlistIds, $isLoggedIn, $buttonLabel = 'Book Ticke
             <h2 class="section-title">Coming Soon</h2>
             <div class="movie-grid">
                 <?php foreach ($comingSoon as $movie): ?>
-                    <?php movieCard($movie, $wishlistIds, $isLoggedIn, 'Notify Me'); ?>
+                    <?php movieCard($movie, $wishlistIds, $isLoggedIn, 'Notify Me', $notifiedIds); ?>
                 <?php endforeach; ?>
             </div>
         </section>
@@ -208,7 +217,8 @@ function movieCard($movie, $wishlistIds, $isLoggedIn, $buttonLabel = 'Book Ticke
                             <h3><?php echo htmlspecialchars($movie['title']); ?></h3>
                             <p><?php echo htmlspecialchars($movie['genre']); ?><?php echo $movie['duration_minutes'] ? ' • ' . formatDuration($movie['duration_minutes']) : ''; ?>
                             </p>
-                            <a href="booking/booking.php?id=<?php echo (int)$movie['movie_id']; ?>" class="btn-book">Book Ticket</a>
+                            <a href="booking/booking.php?id=<?php echo (int) $movie['movie_id']; ?>" class="btn-book">Book
+                                Ticket</a>
                         </div>
                     </div>
                 <?php endforeach; ?>

@@ -31,7 +31,15 @@ if ($existing) {
     $stmt->execute([$movieId]);
     $title = $stmt->fetchColumn() ?: 'This movie';
 
-    $stmt = $pdo->prepare("INSERT INTO notifications (user_id, movie_id, message) VALUES (?, ?, ?)");
-    $stmt->execute([$userId, $movieId, "$title is coming soon — we'll notify you closer to release."]);
+    $message = "$title is coming soon — we'll notify you closer to release.";
+
+    // Some databases have a required "title" column on notifications, some don't
+    if ($pdo->query("SHOW COLUMNS FROM notifications LIKE 'title'")->fetch()) {
+        $stmt = $pdo->prepare("INSERT INTO notifications (user_id, movie_id, title, message) VALUES (?, ?, ?, ?)");
+        $stmt->execute([$userId, $movieId, $title, $message]);
+    } else {
+        $stmt = $pdo->prepare("INSERT INTO notifications (user_id, movie_id, message) VALUES (?, ?, ?)");
+        $stmt->execute([$userId, $movieId, $message]);
+    }
     echo json_encode(['success' => true, 'inWishlist' => true]);
 }
