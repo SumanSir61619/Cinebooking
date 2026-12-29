@@ -1,7 +1,7 @@
 <?php
 $host = getenv('MYSQLHOST') ?: 'localhost';
 $port = getenv('MYSQLPORT') ?: '3306';
-$dbname = 'movie_ticket_db'; // hardcoded: this is where the schema/tables actually live, not Railway's default "railway" database
+$dbname = getenv('MYSQLDATABASE') ?: 'movie_ticket_db';
 $username = getenv('MYSQLUSER') ?: 'root';
 $password = getenv('MYSQLPASSWORD') ?: '';
 
@@ -11,4 +11,3 @@ try {
 } catch (PDOException $e) {
     die("Connection failed: " . $e->getMessage());
 }
-?>
