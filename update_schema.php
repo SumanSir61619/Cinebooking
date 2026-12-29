@@ -4,45 +4,46 @@ require 'database/db.php';
 $migrations = [
     // Rename image_path → poster_url (old migration)
     "ALTER TABLE movies CHANGE image_path poster_url VARCHAR(255)"
-        => "Renamed image_path to poster_url",
+    => "Renamed image_path to poster_url",
+
+    "ALTER TABLE movies ADD COLUMN poster_url    VARCHAR(255) AFTER description"
+    => "Added poster_url (if image_path rename above was skipped)",
 
     // Add columns that movie_functions.php expects
     "ALTER TABLE movies ADD COLUMN backdrop_url  VARCHAR(255) AFTER poster_url"
-        => "Added backdrop_url",
+    => "Added backdrop_url",
     "ALTER TABLE movies ADD COLUMN title_img     VARCHAR(255) AFTER backdrop_url"
-        => "Added title_img",
+    => "Added title_img",
     "ALTER TABLE movies ADD COLUMN trailer_url   VARCHAR(255) AFTER title_img"
-        => "Added trailer_url",
+    => "Added trailer_url",
     "ALTER TABLE movies ADD COLUMN release_date  DATE         AFTER release_year"
-        => "Added release_date",
+    => "Added release_date",
     "ALTER TABLE movies ADD COLUMN status        ENUM('now_showing','coming_soon','archived') NOT NULL DEFAULT 'now_showing' AFTER release_date"
-        => "Added status",
+    => "Added status",
     "ALTER TABLE movies ADD COLUMN is_featured   TINYINT(1) NOT NULL DEFAULT 0 AFTER status"
-        => "Added is_featured",
-    "ALTER TABLE movies ADD COLUMN poster_url    VARCHAR(255) AFTER description"
-        => "Added poster_url (if image_path rename above was skipped)",
+    => "Added is_featured",
 
     // Add director, producer, actors fields
     "ALTER TABLE movies ADD COLUMN director VARCHAR(150) NULL AFTER description"
-        => "Added director column",
+    => "Added director column",
     "ALTER TABLE movies ADD COLUMN producer VARCHAR(150) NULL AFTER director"
-        => "Added producer column",
+    => "Added producer column",
     "ALTER TABLE movies ADD COLUMN actors VARCHAR(255) NULL AFTER producer"
-        => "Added actors column",
+    => "Added actors column",
 
     // Add ticket availability start/end dates
     "ALTER TABLE movies ADD COLUMN ticket_start_date DATE NULL AFTER release_date"
-        => "Added ticket_start_date column",
+    => "Added ticket_start_date column",
     "ALTER TABLE movies ADD COLUMN ticket_end_date DATE NULL AFTER ticket_start_date"
-        => "Added ticket_end_date column",
+    => "Added ticket_end_date column",
 
     // Add featured_at timestamp for FIFO carousel queue
     "ALTER TABLE movies ADD COLUMN featured_at TIMESTAMP NULL AFTER is_featured"
-        => "Added featured_at column",
+    => "Added featured_at column",
 
     // booking_seats.id alias used in getPopularMovies query
     "ALTER TABLE booking_seats ADD COLUMN id INT AUTO_INCREMENT PRIMARY KEY FIRST"
-        => "Added auto-increment id to booking_seats",
+    => "Added auto-increment id to booking_seats",
 
     // Create notifications table if not exists
     "CREATE TABLE IF NOT EXISTS notifications (

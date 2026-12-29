@@ -68,6 +68,23 @@ CREATE TABLE IF NOT EXISTS movies (
     poster_image VARCHAR(255),
     release_year YEAR,
     age_rating VARCHAR(10),
+    director VARCHAR(150) NULL,
+    producer VARCHAR(150) NULL,
+    actors VARCHAR(255) NULL,
+    poster_url VARCHAR(255),
+    backdrop_url VARCHAR(255),
+    title_img VARCHAR(255),
+    trailer_url VARCHAR(255),
+    release_date DATE,
+    ticket_start_date DATE NULL,
+    ticket_end_date DATE NULL,
+    status ENUM(
+        'now_showing',
+        'coming_soon',
+        'archived'
+    ) NOT NULL DEFAULT 'now_showing',
+    is_featured TINYINT(1) NOT NULL DEFAULT 0,
+    featured_at TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
